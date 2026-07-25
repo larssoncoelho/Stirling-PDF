@@ -1,0 +1,21 @@
+Cole este prompt no opencode quando precisar configurar as ferramentas MCP do Stirling-PDF:
+
+---
+
+Configure MCP tools in opencode.jsonc at the repo root (/home/sysadm/aplicacaoes/Stirling-PDF) with two tools that call my local Stirling-PDF instance at http://localhost:8080:
+
+1. **stirling-extract-text**: Extracts plain text from a PDF
+   - Accepts: `filepath` (string, required) — absolute path to PDF on disk
+   - Runs: `curl -s -X POST "http://localhost:8080/api/v1/convert/pdf/text" -F "fileInput=@${filepath}" -F "outputFormat=txt"`
+   - Returns: the raw text content (suitable for LLM consumption)
+
+2. **stirling-ocr-pdf**: OCRs a PDF with Portuguese language, optionally returning text via sidecar
+   - Accepts: `filepath` (string, required), `languages` (string, default: "por"), `forceOcr` (boolean, default: false)
+   - If `forceOcr` is true: runs with `ocrType=force-ocr` and `sidecar=true`, saves zip to `/tmp/ocr-{basename}.zip`, then extracts and returns the .txt content
+   - If `forceOcr` is false: runs OCR normally and returns the processed PDF path
+
+Use bash MCP tools with `type: "function"` and `mcpServer` set to run these as local shell commands. The tools must be able to read files from the user's filesystem and output results to stdout so the AI can use them in a conversation.
+
+---
+
+Se preferir um arquivo `opencode.jsonc` já pronto, manda eu criar ele diretamente.
